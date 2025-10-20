@@ -1,0 +1,36 @@
+# Guix build artifacts
+*.go
+*.drv
+*.log
+
+# Backup files
+*~
+*.bak
+*.swp
+*.swo
+.#*
+
+# Editor directories
+.vscode/
+.idea/
+*.sublime-*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local configuration overrides
+local/
+*.local.scm
+
+# Secrets (if any)
+secrets/
+*.secret
+
+# Guix store symlinks
+result
+result-*
+
+# Temporary files
+tmp/
+.tmp/
