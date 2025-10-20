@@ -1,0 +1,91 @@
+# Flatpak Applications
+# Install with: flatpak install -y flathub <app-id>
+
+## Browsers
+app.zen_browser.zen
+
+## Communication
+com.discordapp.Discord
+io.github.kotatogram
+io.github.Hexchat
+dev.geopjr.Tuba
+
+## Productivity
+com.notesnook.Notesnook
+io.anytype.anytype
+com.super_productivity.SuperProductivity
+com.todoist.Todoist
+io.github.alainm23.planify
+io.vikunja.Vikunja
+org.gnome.World.Iotas
+org.b3log.siyuan
+
+## Notes & Documents
+com.github.flxzt.rnote
+com.github.xournalpp.xournalpp
+com.github.johnfactotum.Foliate
+org.gnome.Papers
+org.zotero.Zotero
+org.onlyoffice.desktopeditors
+
+## Media
+com.spotify.Client
+app.moosync.moosync
+com.stremio.Stremio
+
+## Gaming
+com.valvesoftware.Steam
+com.heroicgameslauncher.hgl
+com.usebottles.bottles
+org.libretro.RetroArch
+org.duckstation.DuckStation
+net.davidotek.pupgui2
+
+## Development
+dev.zed.Zed-Preview
+com.cherry_ai.CherryStudio
+
+## System Tools
+com.github.tchx84.Flatseal
+io.github.flattool.Warehouse
+com.mattjakeman.ExtensionManager
+dev.edfloreshz.CosmicTweaks
+nl.emphisia.icon
+io.github.prateekmedia.appimagepool
+net.codelogistics.webapps
+org.fedoraproject.MediaWriter
+org.flathub.flatpak-external-data-checker
+
+## Networking & Sync
+com.seafile.Client
+com.github.zocker_160.SyncThingy
+org.deskflow.deskflow
+io.github.pieterdd.RcloneShuttle
+
+## Utilities
+com.bitwarden.desktop
+com.quexten.Goldwarden
+me.proton.Mail
+de.haeckerfelix.Fragments
+io.github.pwr_solaar.solaar
+com.saivert.pwvucontrol
+io.github.amit9838.mousam
+io.github.gaheldev.Millisecond
+io.github.pixeldoted.cosmic-ext-color-picker
+io.gitlab.theevilskeleton.Upscaler
+io.github.zaedus.spider
+xyz.tytanium.DoorKnocker
+io.github.sigmasd.stimulator
+re.sonny.Eloquent
+app.nestful.Nestful
+io.github.brunofin.Cohesion
+com.github.sdv43.whaler
+org.gnome.gitlab.cheywood.Buffer
+org.gnome.gitlab.cheywood.Pulp
+
+## Virtualization
+org.gnome.Boxes
+org.virt_manager.virt-manager
+
+## Media Production
+dev.lizardbyte.app.Sunshine

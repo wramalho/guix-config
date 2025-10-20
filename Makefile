@@ -1,41 +1,40 @@
 # Makefile for Guix System Management
-.PHONY: help build switch update clean test vm roll-back list-generations
-
-HOST ?= metis
-CONFIG_DIR = $(shell pwd)
-CONFIG_FILE = $(CONFIG_DIR)/hosts/$(HOST).scm
+.PHONY: help build switch update clean rollback list test flatpak-install nix-setup
 
 help:
-	@echo "Guix System Management Commands:"
+	@echo "Guix System Management"
 	@echo ""
-	@echo "  make build HOST=<hostname>        - Build system configuration"
-	@echo "  make switch HOST=<hostname>       - Build and activate configuration"
-	@echo "  make update                       - Update channels and packages"
-	@echo "  make clean                        - Clean old generations (30d) and gc"
-	@echo "  make clean-all                    - Clean all old generations and gc"
-	@echo "  make test HOST=<hostname>         - Test configuration syntax"
-	@echo "  make vm HOST=<hostname>           - Build and run VM"
-	@echo "  make roll-back                    - Roll back to previous generation"
-	@echo "  make list-generations             - List system generations"
-	@echo "  make pull                         - Update Guix channels"
-	@echo "  make describe                     - Show current configuration"
+	@echo "System:"
+	@echo "  make build          - Build system configuration"
+	@echo "  make switch         - Apply system configuration"
+	@echo "  make update         - Update channels and packages"
+	@echo "  make clean          - Clean old generations (30 days)"
+	@echo "  make rollback       - Roll back to previous generation"
+	@echo "  make list           - List system generations"
+	@echo "  make test           - Test configuration syntax"
 	@echo ""
-	@echo "Available hosts: metis, iris, livia"
-	@echo "Default host: $(HOST)"
+	@echo "Packages:"
+	@echo "  make install-pkgs   - Install packages from packages.scm"
+	@echo "  make flatpak-install - Install all Flatpak applications"
+	@echo "  make nix-setup      - Setup Nix with nixpkgs channel"
+	@echo ""
+	@echo "Info:"
+	@echo "  make info           - Show system information"
 
 build:
-	@echo "Building configuration for $(HOST)..."
-	guix system build $(CONFIG_FILE)
+	@echo "Building system configuration..."
+	guix system build system.scm
 
 switch:
-	@echo "Switching to configuration for $(HOST)..."
-	sudo -E guix system reconfigure $(CONFIG_FILE)
+	@echo "Applying system configuration..."
+	sudo -E guix system reconfigure system.scm
 
 update:
-	@echo "Updating Guix system..."
+	@echo "Updating Guix..."
 	guix pull
 	guix package -u
-	sudo -E guix system reconfigure $(CONFIG_DIR)/config.scm
+	@echo "Reconfiguring system..."
+	sudo -E guix system reconfigure system.scm
 	@echo "Update complete!"
 
 clean:
@@ -45,61 +44,58 @@ clean:
 	guix gc
 	@echo "Cleanup complete!"
 
-clean-all:
-	@echo "WARNING: This will delete ALL old generations!"
-	@read -p "Are you sure? [y/N] " -n 1 -r; \
-	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		guix package --delete-generations; \
-		sudo guix system delete-generations; \
-		guix gc; \
-		echo "All generations cleaned!"; \
-	else \
-		echo "Cancelled."; \
-	fi
-
-test:
-	@echo "Testing configuration for $(HOST)..."
-	guix system build $(CONFIG_FILE) --dry-run
-	@echo "Configuration is valid!"
-
-vm:
-	@echo "Building VM for $(HOST)..."
-	guix system vm $(CONFIG_FILE)
-
-roll-back:
+rollback:
 	@echo "Rolling back to previous generation..."
 	sudo guix system roll-back
 
-list-generations:
+list:
 	@echo "System generations:"
-	sudo guix system list-generations
+	@sudo guix system list-generations
 
-pull:
-	@echo "Updating Guix channels..."
-	guix pull
+test:
+	@echo "Testing configuration..."
+	guix system build system.scm --dry-run
+	@echo "Configuration is valid!"
 
-describe:
-	@echo "Current Guix configuration:"
-	guix describe
+install-pkgs:
+	@echo "Installing packages from packages.scm..."
+	guix package -m packages.scm
 
-install-flatpaks:
+flatpak-install:
 	@echo "Installing Flatpak applications..."
-	flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-	flatpak install -y flathub com.discordapp.Discord
-	flatpak install -y flathub org.telegram.desktop
-	flatpak install -y flathub com.obsproject.Studio
-	flatpak install -y flathub org.mozilla.firefox
-	flatpak install -y flathub com.spotify.Client
-	flatpak install -y flathub com.valvesoftware.Steam
-	flatpak install -y flathub net.lutris.Lutris
-	flatpak install -y flathub io.github.zen_browser.zen
-	@echo "Flatpak applications installed!"
+	@echo "Adding Flathub repository..."
+	@flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
+	@echo ""
+	@echo "Installing apps (this may take a while)..."
+	@grep -v "^#" flatpaks.txt | grep -v "^$$" | grep "^[a-z]" | while read app; do \
+		echo "Installing $$app..."; \
+		flatpak install -y flathub $$app 2>/dev/null || echo "  (already installed or not found)"; \
+	done
+	@echo ""
+	@echo "Flatpak installation complete!"
 
-install-manifests:
-	@echo "Installing desktop packages..."
-	guix package -m manifests/desktop.scm
-	@echo "Installing development packages..."
-	guix package -m manifests/development.scm
-	@echo "Installing gaming packages..."
-	guix package -m manifests/gaming.scm
-	@echo "All manifests installed!"
+nix-setup:
+	@./setup-nix.sh
+
+info:
+	@echo "=== System Information ==="
+	@echo ""
+	@echo "Guix:"
+	@guix describe
+	@echo ""
+	@echo "Nix:"
+	@nix --version 2>/dev/null || echo "Nix not installed"
+	@if command -v nix-channel >/dev/null 2>&1; then \
+		echo ""; \
+		echo "Nix channels:"; \
+		nix-channel --list; \
+	fi
+	@echo ""
+	@echo "Flatpak:"
+	@flatpak --version
+	@echo ""
+	@echo "Flatpak remotes:"
+	@flatpak remotes --system
+	@echo ""
+	@echo "Installed Flatpaks:"
+	@flatpak list --app --columns=application | wc -l | xargs echo "  Count:"

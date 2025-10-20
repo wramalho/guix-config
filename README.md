@@ -1,252 +1,318 @@
 # Guix System Configuration
 
-A modular and organized GNU Guix system configuration for multiple hosts.
+Clean and simple GNU Guix system configuration for **metis** gaming/development desktop.
 
-## Overview
+## Features
 
-This repository contains declarative system configurations for:
-- **metis**: Gaming/Development desktop (AMD CPU + NVIDIA GPU)
-- **iris**: Raspberry Pi 4 server
-- **livia**: Minimal system configuration
+✅ **Flatpak + Flathub** - Auto-configured on system activation  
+✅ **Nix + nixpkgs** - Run alongside Guix for additional packages  
+✅ **Gaming** - Steam, Heroic, RetroArch (via Flatpak)  
+✅ **Development** - Python, Node, Rust, Go, Docker, Podman  
+✅ **Virtualization** - QEMU/KVM, libvirt, virt-manager  
+✅ **Desktop** - GNOME with PipeWire audio  
+✅ **Hardware** - AMD CPU + NVIDIA GPU support  
+
+## Quick Start
+
+```bash
+# Clone the repo
+git clone https://github.com/yourusername/guix-config.git
+cd guix-config
+
+# Update your UUIDs in system.scm
+blkid  # Find your partition UUIDs
+nano system.scm
+
+# Test and apply
+make test
+make switch
+```
 
 ## Structure
 
 ```
 guix-config/
-├── config.scm              # Main entry point
-├── channels.scm            # Channel configuration
-├── hosts/                  # Host-specific configurations
-│   ├── metis.scm
-│   ├── iris.scm
-│   └── livia.scm
-├── shared/                 # Shared base configurations
-│   └── base-system.scm
-├── features/               # Feature modules
-│   ├── gaming.scm
-│   ├── desktop.scm
-│   └── development.scm
-├── hardware/               # Hardware-specific configurations
-│   ├── amd-cpu.scm
-│   ├── nvidia-gpu.scm
-│   └── graphics.scm
-├── services/               # Service configurations
-│   ├── virtualization.scm
-│   ├── networking.scm
-│   └── media.scm
-├── lib/                    # Helper libraries
-│   ├── helpers.scm
-│   └── flatpak.scm
-├── manifests/              # Package manifests
-│   ├── desktop.scm
-│   ├── development.scm
-│   └── gaming.scm
-├── scripts/                # Utility scripts
-│   ├── build.scm
-│   └── update.scm
-└── Makefile               # Convenient make targets
+├── system.scm          # Main system configuration
+├── channels.scm        # Guix channels (includes nonguix)
+├── packages.scm        # User packages manifest
+├── flatpaks.txt        # List of Flatpak apps (~80 apps)
+├── setup-nix.sh        # Setup Nix with nixpkgs
+├── Makefile           # Convenient commands
+└── README.md          # This file
 ```
 
-## Installation
+## Package Managers
 
-### 1. Clone the repository
+This system uses **three** package managers for maximum flexibility:
 
+### 1. Guix (Primary)
 ```bash
-git clone https://github.com/yourusername/guix-config.git
-cd guix-config
+# Search
+guix search firefox
+
+# Install
+guix install firefox
+
+# Update
+guix package -u
+
+# Install from manifest
+guix package -m packages.scm
 ```
 
-### 2. Update UUIDs
-
-Edit the host configuration files in `hosts/` and update the UUIDs to match your system:
-
+### 2. Flatpak (GUI Apps)
 ```bash
-# Find your partition UUIDs
-sudo blkid
+# Install all apps from flatpaks.txt
+make flatpak-install
+
+# Manual install
+flatpak install flathub app.zen_browser.zen
+
+# List installed
+flatpak list
+
+# Update
+flatpak update
 ```
 
-### 3. Build the system
-
+### 3. Nix (Additional Packages)
 ```bash
-# Test the configuration
-make test HOST=metis
+# Setup nixpkgs channel
+make nix-setup
 
-# Build the system
-make build HOST=metis
+# Search
+nix search nixpkgs firefox
 
-# Switch to the new configuration
-make switch HOST=metis
+# Install
+nix-env -iA nixpkgs.firefox
+
+# Update
+nix-channel --update
+nix-env -u
 ```
 
-## Usage
-
-### Common Commands
+## System Management
 
 ```bash
-# Build system configuration
-make build HOST=metis
+# Build configuration
+make build
 
-# Switch to new configuration
-make switch HOST=metis
+# Apply configuration
+make switch
 
-# Update channels and packages
+# Update everything (Guix)
 make update
 
 # Clean old generations
 make clean
 
-# Test configuration
-make test HOST=metis
+# Roll back
+make rollback
 
-# Roll back to previous generation
-make roll-back
+# List generations
+make list
 
-# List all generations
-make list-generations
+# Show system info
+make info
 ```
 
-### Manual Commands
+## First Boot Setup
+
+After installing the system:
 
 ```bash
-# Update channels
-guix pull
+# 1. Connect to WiFi
+nmcli device wifi connect "SSID" password "password"
 
-# Reconfigure system
-sudo -E guix system reconfigure /etc/guix-config/config.scm
+# 2. Update the system
+cd /etc/guix-config
+make update
 
-# Install packages from manifest
-guix package -m manifests/desktop.scm
+# 3. Install user packages
+make install-pkgs
 
-# Update user packages
-guix package -u
+# 4. Setup Nix
+make nix-setup
 
-# Clean old generations (older than 30 days)
-guix package --delete-generations=30d
-sudo guix system delete-generations 30d
-guix gc
+# 5. Install Flatpaks
+make flatpak-install
+
+# 6. Enable Tailscale (optional)
+sudo tailscale up
 ```
 
-### Installing Flatpak Applications
+## Verification
+
+Check that everything is configured:
 
 ```bash
-# Run the flatpak installation script
-guix repl lib/flatpak.scm
+# Check Flatpak + Flathub
+flatpak remotes
+# Should show: flathub (system)
+
+# Check Nix + nixpkgs
+nix-channel --list
+# Should show: nixpkgs https://nixos.org/channels/nixpkgs-unstable
+
+# Check Guix channels
+guix describe
+# Should show: guix and nonguix
+
+# Full system info
+make info
 ```
 
-## Features
+## Configuration Details
 
-### metis (Gaming/Development Desktop)
-
-- **Hardware**: AMD CPU, NVIDIA GPU
+### System Specs
+- **Host**: metis
+- **User**: wramalho (Waldo Ramalho)
+- **Shell**: Nushell
 - **Desktop**: GNOME
-- **Gaming**: Steam, Lutris, GameMode, MangoHUD
-- **Development**: Docker, QEMU/KVM, multiple programming languages
-- **Audio**: PipeWire with low-latency support
-- **Networking**: Tailscale, NetworkManager
+- **Audio**: PipeWire (PulseAudio + JACK + ALSA)
+- **Kernel**: Non-free Linux with NVIDIA drivers
+- **Locale**: pt_BR.utf8
+- **Timezone**: America/Recife
 
-### iris (Raspberry Pi 4 Server)
+### Services Enabled
+- ✅ GNOME Desktop
+- ✅ PipeWire audio
+- ✅ NetworkManager + Tailscale
+- ✅ OpenSSH (port 11000)
+- ✅ Syncthing
+- ✅ Docker
+- ✅ Libvirt/QEMU
+- ✅ Bluetooth
+- ✅ CUPS printing
+- ✅ Flatpak
+- ✅ Nix
 
-- **Hardware**: ARM64 (aarch64)
-- **Services**: SSH, Tailscale
-- **Minimal**: Server-focused configuration
+### Hardware Support
+- **AMD CPU**: `amd_pstate` driver + microcode
+- **NVIDIA GPU**: Proprietary drivers with Wayland support
+- **Kernel modules**: nvidia, nvidia_modeset, nvidia_uvm, nvidia_drm
 
-### livia (Minimal System)
+## Flatpak Apps
 
-- **Desktop**: Basic desktop environment
-- **Minimal**: Essential packages only
+The `flatpaks.txt` file includes ~80 applications organized by category:
+
+- **Browsers**: Zen Browser
+- **Communication**: Discord, Telegram, Matrix
+- **Productivity**: Notesnook, Anytype, Todoist, etc.
+- **Gaming**: Steam, Heroic, Bottles, RetroArch
+- **Development**: Zed, Cherry Studio
+- **Media**: Spotify, Stremio
+- **And many more...**
+
+Install all at once with `make flatpak-install`.
 
 ## Customization
 
-### Adding a New Host
-
-1. Create a new file in `hosts/`:
-
+### Change User
+Edit `system.scm`:
 ```scheme
-;; hosts/newhost.scm
-(define-module (hosts newhost)
-  #:use-module (gnu)
-  #:use-module (shared base-system)
-  #:export (newhost-config))
-
-(define newhost-config
-  (operating-system
-    ;; ... configuration
-  ))
+(name "wramalho")           ; Username
+(comment "Waldo Ramalho")   ; Full name
+(home-directory "/home/wramalho")
 ```
 
-2. Add the host to `config.scm`:
-
+### Change Hostname
 ```scheme
-(use-modules ... (hosts newhost))
-
-(define %current-host
-  (cond ((string=? (gethostname) "newhost") newhost-config)
-        ...))
+(host-name "metis")  ; Change this
 ```
 
-### Adding Features
+### Add/Remove Services
+Edit the `services` list in `system.scm`.
 
-Create feature modules in `features/`:
-
-```scheme
-;; features/myfeature.scm
-(define-module (features myfeature)
-  #:use-module (gnu)
-  #:export (myfeature-services %myfeature-packages))
-
-(define myfeature-services
-  (list ...))
-
-(define %myfeature-packages
-  (list ...))
-```
+### Add/Remove Packages
+- **System**: Edit `(packages ...)` in `system.scm`
+- **User**: Edit `packages.scm`
+- **Flatpak**: Edit `flatpaks.txt`
 
 ## Channels
 
-This configuration uses:
-- **guix**: Official Guix channel
-- **nonguix**: Non-free software (NVIDIA drivers, Steam, etc.)
-
-Update channels:
-
-```bash
-guix pull
+### Guix Channels
+```scheme
+;; channels.scm
+guix     → Official GNU Guix
+nonguix  → Non-free (NVIDIA, Steam, etc.)
 ```
 
-## Tips
+Update: `guix pull`
+
+### Nix Channels
+```bash
+nixpkgs → https://nixos.org/channels/nixpkgs-unstable
+```
+
+Setup: `make nix-setup`
+
+## Tips & Tricks
+
+### Use All Three Package Managers
+
+```bash
+# Try Guix first
+guix search package-name
+
+# If not in Guix, try Nix
+nix search nixpkgs package-name
+
+# If neither, try Flatpak
+flatpak search package-name
+```
 
 ### Debugging
 
 ```bash
-# Dry-run to check configuration
-guix system build config.scm --dry-run
+# Test configuration
+make test
 
-# Build in a VM for testing
-guix system vm config.scm
+# Build in VM
+guix system vm system.scm
 
-# View system logs
+# View logs
 journalctl -xe
+
+# Check service status
+herd status
 ```
 
 ### Performance
 
 ```bash
-# Use multiple cores for building
+# Use multiple cores
 export GUIX_BUILD_OPTIONS="--cores=8"
 
-# Enable substitutes for faster builds
-guix-daemon --substitute-urls="https://ci.guix.gnu.org https://bordeaux.guix.gnu.org"
+# Nix parallel builds
+echo "max-jobs = auto" >> ~/.config/nix/nix.conf
+```
+
+### Cleanup
+
+```bash
+# Clean Guix (30 days)
+make clean
+
+# Clean Nix
+nix-collect-garbage -d
+
+# Clean Flatpak
+flatpak uninstall --unused
 ```
 
 ## Resources
 
 - [GNU Guix Manual](https://guix.gnu.org/manual/)
-- [Guix Cookbook](https://guix.gnu.org/cookbook/)
-- [Nonguix Channel](https://gitlab.com/nonguix/nonguix)
-
-## License
-
-MIT License - See LICENSE file for details
+- [Nix Manual](https://nixos.org/manual/nix/stable/)
+- [Flathub](https://flathub.org/)
+- [Nonguix](https://gitlab.com/nonguix/nonguix)
+- IRC: #guix on Libera.Chat
 
 ## Author
 
-William Ramalho (wramalho)
+Waldo Ramalho (wramalho)
+
+## License
+
+MIT License
